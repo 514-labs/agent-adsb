@@ -206,6 +206,10 @@ pnpm dev:start
 
 Send a chat message after restart. In Langfuse, click **Tracing** in the left sidebar — you should see traces named `agent:<tenant>` for each chat request, showing status, total steps, and duration.
 
+![Langfuse trace showing agent tool calls and metadata](images/agent-8.png)
+
+Each trace shows the tool call chain (e.g. `get_data_catalog` → `query_aircraft_metrics`), along with metadata: tenant ID, provider, model, guardrail action, token counts, and latency.
+
 > **Note**: Trace inputs will show `[redacted prompt; N chars]` instead of actual content. This is by design — the template's `trace-session.ts` sanitizes all prompts and tool payloads before sending them to Langfuse as a privacy/security measure. You can customize this in `packages/agent-runtime/src/streams/trace-session.ts` if you want full visibility during development.
 
 ## Customizing the Template

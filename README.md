@@ -14,6 +14,10 @@ Real-time military aircraft monitoring with AI-powered anomaly detection. Built 
 
 The AI agent can identify emergency squawks (7500/7600/7700), rapid descents, unusual flight patterns, and explain what the data means.
 
+Every interaction is traced in Langfuse with tool calls, token counts, and latency:
+
+![Langfuse trace showing agent tool calls](images/agent-8.png)
+
 ## Quickstart
 
 ### Prerequisites
