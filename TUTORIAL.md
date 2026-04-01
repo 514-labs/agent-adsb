@@ -265,15 +265,19 @@ Edit `app/ingest/models.ts`:
 - Choose `MergeTree` for append-only time-series data, `ReplacingMergeTree` if you need deduplication
 
 ```typescript
-import { OlapTable, IngestApi, ClickHouseEngines } from "@514labs/moose-lib";
+import { OlapTable, Stream, IngestApi, ClickHouseEngines } from "@514labs/moose-lib";
 
 export const MyTable = new OlapTable<MyData>("my_table", {
   engine: ClickHouseEngines.MergeTree,
   orderByFields: ["low_cardinality_field", "timestamp"],
 });
 
-export const MyIngestApi = new IngestApi<MyData>("my_data", {
+export const MyStream = new Stream<MyData>("my_data", {
   destination: MyTable,
+});
+
+export const MyIngestApi = new IngestApi<MyData>("my_data", {
+  destination: MyStream,
 });
 ```
 
