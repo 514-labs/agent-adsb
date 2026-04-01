@@ -76,11 +76,11 @@ export function AircraftMap({ positions }: AircraftMapProps) {
       el.style.cursor = "pointer";
 
       const popup = new maplibregl.Popup({ offset: 10 }).setHTML(
-        `<div style="font-size:12px;line-height:1.4">
+        `<div style="font-size:12px;line-height:1.4;color:#1a1a1a">
           <strong>${ac.flight || ac.hex}</strong><br/>
           Alt: ${ac.alt_baro ? Math.round(ac.alt_baro).toLocaleString() + " ft" : "ground"}<br/>
           Speed: ${ac.gs ? Math.round(ac.gs) + " kts" : "N/A"}<br/>
-          ${isEmergency ? `<span style="color:#ef4444">Emergency: ${ac.emergency}</span>` : ""}
+          ${isEmergency ? `<span style="color:#ef4444;font-weight:bold">Emergency: ${ac.emergency}</span>` : ""}
         </div>`,
       );
 
