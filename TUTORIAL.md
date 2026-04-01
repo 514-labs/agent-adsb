@@ -527,8 +527,11 @@ For further hardening:
 
 ## [todo] 11. Deploy
 
-- MooseStack service to 514 hosting
-- Web app to Vercel
+See the [Deploy to Fiveonefour hosting and Vercel](https://docs.fiveonefour.com/guides/deploy-to-fiveonefour-and-vercel) guide for full instructions.
+
+In short:
+- **MooseStack service**: Deploy to [Fiveonefour hosting](https://boreal.cloud) — import your GitHub repo, set the service path to `packages/moosestack-service`, configure env vars, and deploy
+- **Web app**: Deploy to [Vercel](https://vercel.com) — import the same repo, set the root to `packages/web-app`, and update `MOOSE_SERVICE_URL` to point to your hosted Moose service
 
 ---
 
