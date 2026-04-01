@@ -537,7 +537,27 @@ See the [Deploy to Production](https://docs.fiveonefour.com/guides/chat-in-your-
 
 In short:
 - **MooseStack service**: Deploy to [Fiveonefour hosting](https://boreal.cloud) — import your GitHub repo, set the service path to `packages/moosestack-service`, configure env vars, and deploy
-- **Web app**: Deploy to [Vercel](https://vercel.com) — import the same repo, set the root to `packages/web-app`, and update `MOOSE_SERVICE_URL` to point to your hosted Moose service
+- **Web app**: Deploy to [Vercel](https://vercel.com) — import the same repo, set the root to `packages/web-app`, and configure env vars
+
+### Environment variables to configure
+
+**Fiveonefour hosting** (MooseStack service):
+- `MOOSE_INGEST_API_KEY` — API key for ingest endpoints
+- `MOOSE_CONSUMPTION_API_KEY` — API key for consumption endpoints
+- `MOOSE_ADMIN_TOKEN` — admin access token
+- `MOOSE_WEB_APP_API_KEYS` — API keys for web app access
+- `MOOSE_JWT__SECRET` — your production OIDC provider's public key (PEM)
+- `MOOSE_JWT__ISSUER` — your OIDC issuer URL
+- `MOOSE_JWT__AUDIENCE` — your OIDC audience
+
+**Vercel** (web app):
+- `MOOSE_SERVICE_URL` — URL of your deployed Moose service (e.g. `https://your-project.514.dev`)
+- `AI_PROVIDER` — `anthropic`, `openai`, or `bedrock`
+- `ANTHROPIC_API_KEY` (or equivalent for your provider)
+- `AUTH_SECRET` — Auth.js session secret (generate a new one for production)
+- `MOOSE_AUTH_MODE` — set to `oidc` for production
+- `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` — your production OIDC provider
+- `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY` — optional, for production tracing
 
 ---
 
