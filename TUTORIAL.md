@@ -436,7 +436,7 @@ The template's `server.ts` has the pattern: import your models, pass them to `re
 
 **Bad**: Agent writes raw `SELECT count(DISTINCT hex) FROM aircraft_tracking WHERE ...` — bypasses the semantic layer, no shared definitions, harder to audit.
 
-## [todo] 6. Customize Your Agents
+## 6. Customize Your Agents
 
 ### Single agent vs multi-agent
 
@@ -494,50 +494,38 @@ The template ships with a two-tenant login (ACME Fleet / Globex Mobility) to dem
 
 The auth plumbing is fairly deep in the template — if you don't need multi-tenancy, the easiest path is to keep one tenant and ignore the other rather than ripping auth out.
 
-## [todo] 7. Create New APIs and MCP Tools
+## 7. Create New APIs and MCP Tools
 
-- Define `FlightAlert` model + OlapTable (anomaly type, severity, hex, flight, lat, lon, explanation, timestamp)
-- Add alert query model + MCP tool for querying alerts
-- Add REST API endpoint for alerts
-- Update `exposed-surface.ts` allowlist with new tables/tools
-- Verify: alerts queryable via MCP and REST
+Done — `aircraftMetrics` query model is registered as an MCP tool via `registerModelTools`, and the same model powers the dashboard via `toSql`. The `exposed-surface.ts` allowlist references the `AircraftTrackingTable`.
 
-## [todo] 8. Build the Anomaly Detection Workflow
+For future extension:
+- Define a `FlightAlert` model + `OlapTable` for structured anomaly alerts
+- Add alert-specific query models and MCP tools
+- Add REST API endpoints for external consumers
 
-- Build anomaly detection workflow (scheduled):
-  - SQL queries against recent data window to flag:
-    - Emergency squawks (7500/7600/7700 or emergency field != 'none')
-    - Rapid descent (baro_rate < -3000 ft/min outside approach)
-    - Unusual loitering (same hex in tight radius over extended window)
-    - Sudden disappearance (aircraft drops off after consistent reporting)
-    - Squawk changes mid-flight
-  - LLM classifies flagged aircraft — severity + explanation
-  - Write structured alerts to FlightAlert table
-- Wire into web app — alert feed / dashboard panel
+## 8. Configure RLS and Multitenancy
 
-## [todo] 9. Configure RLS and Multitenancy
+For this app, ADS-B data is public — we simplified to a single tenant ("NORAD Watch") and removed `SelectRowPolicy`. The template's auth infrastructure (JWT-backed OIDC) remains in place.
 
-- Adapt template's JWT-backed tenant isolation for the ADS-B use case
-- Configure `SelectRowPolicy` on relevant tables
-- Decide scoping strategy (ADS-B data is public — tenant isolation for alerts? user-level scoping?)
-
-## [todo] 10. Configure Guardrails
+## [todo] 9. Configure Guardrails
 
 - Define guardrail rules for the anomaly agent
 - Bedrock Guardrails if using AWS, or custom rules
 - Prevent hallucinated alerts, enforce severity classification schema
 - Verify: agent respects guardrail boundaries
 
-## [todo] 11. Harden for Production
+## 10. Harden for Production
 
-- **Observability**: verify Langfuse traces on every detection cycle — what the agent saw, why it flagged, cost per cycle
-- **Langfuse customization**: custom trace fields, prompt management (versioned prompts in Langfuse — not in template yet)
+Observability is in place — Langfuse traces every chat interaction with tool calls, token counts, tenant ID, and latency (see screenshot above).
+
+For further hardening:
+- **Langfuse customization**: custom trace fields, prompt management (versioned prompts in Langfuse)
 - **Evals**: seed known anomalous patterns (inject a 7700 squawk, a rapid descent), assert agent catches them
 - **Resilience**: handle adsb.lol down, ClickHouse slow, LLM unreachable — graceful degradation
 - **Security**: readonly ClickHouse queries from agent, write only to alerts table
-- **Cost transparency**: measure cost per 30s evaluation cycle, optimize prompt token usage
+- **Cost transparency**: measure cost per evaluation cycle, optimize prompt token usage
 
-## [todo] 12. Deploy
+## [todo] 11. Deploy
 
 - MooseStack service to 514 hosting
 - Web app to Vercel
