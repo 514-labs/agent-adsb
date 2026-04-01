@@ -2,8 +2,8 @@
 
 import { useChat } from "@ai-sdk/react";
 import { DefaultChatTransport } from "ai";
-import { AlertTriangle, MessageSquare, X } from "lucide-react";
-import { useState } from "react";
+import { AlertTriangle, Info, MessageSquare, X } from "lucide-react";
+import { useRef, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { formatChatUiErrorMessage } from "@/lib/chat-ui-errors";
 import {
@@ -40,6 +40,56 @@ function ChatUnavailableMessage({
         <h3 className="text-lg font-semibold mb-2">{title}</h3>
         <p className="text-muted-foreground mb-4">{description}</p>
       </div>
+    </div>
+  );
+}
+
+const AGENT_SYSTEM_PROMPT = `You are an ADS-B flight anomaly analyst monitoring live military aircraft data.
+
+Key capabilities:
+- Query current and historical aircraft positions, tracks, and status
+- Identify anomalies: emergency squawks, rapid descents, unusual loitering
+- Explain squawk codes (7500=hijack, 7600=radio failure, 7700=emergency)
+- Summarize aircraft activity over time windows
+
+Architecture:
+- Data: adsb.lol military API polled every 30s into ClickHouse
+- Semantic layer: defineQueryModel with typed metrics/dimensions/filters
+- MCP tools: registerModelTools exposes the same metrics to this chat
+- Observability: every tool call traced in Langfuse
+- Dashboard: same query model powers the dashboard cards`;
+
+function AgentInfoTooltip() {
+  const [open, setOpen] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  return (
+    <div className="relative" ref={ref}>
+      <button
+        type="button"
+        aria-label="Agent info"
+        onClick={() => setOpen(!open)}
+        className="text-muted-foreground hover:text-foreground transition-colors"
+      >
+        <Info className="w-4 h-4" />
+      </button>
+      {open && (
+        <div className="absolute top-8 right-0 z-50 w-80 max-h-96 overflow-y-auto rounded-lg border bg-popover p-4 shadow-lg text-xs">
+          <div className="flex items-center justify-between mb-2">
+            <span className="font-semibold text-sm">Agent System Prompt</span>
+            <button
+              type="button"
+              onClick={() => setOpen(false)}
+              className="text-muted-foreground hover:text-foreground"
+            >
+              <X className="w-3 h-3" />
+            </button>
+          </div>
+          <pre className="whitespace-pre-wrap text-muted-foreground leading-relaxed">
+            {AGENT_SYSTEM_PROMPT}
+          </pre>
+        </div>
+      )}
     </div>
   );
 }
@@ -98,6 +148,7 @@ export function ChatPanel({ onClose }: ChatPanelProps) {
           <div className="flex items-center gap-2">
             <MessageSquare className="w-4 h-4 text-primary" />
             <span>Chat</span>
+            <AgentInfoTooltip />
           </div>
           {onClose && (
             <Button
