@@ -1,4 +1,4 @@
-import { WebApp } from "@514labs/moose-lib";
+import { registerModelTools, WebApp } from "@514labs/moose-lib";
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import express from "express";
@@ -7,11 +7,8 @@ import {
   requireTenantMoose,
   type TenantMooseContext,
 } from "../http/context/tenant-context";
+import { aircraftMetrics } from "../semantic/aircraft-metrics";
 import { registerGetDataCatalogTool } from "./tools/get-data-catalog";
-
-// TODO: Register aircraft query models as semantic tools in Step 5
-// import { registerSemanticModelTools } from "./tools/register-semantic-model-tools";
-// import { aircraftMetrics } from "../semantic/aircraft-metrics";
 
 const app = express();
 app.use(express.json());
@@ -25,11 +22,9 @@ function createMcpServer(
     version: "1.0.0",
   });
 
-  // TODO: Re-enable once aircraft query models are defined in Step 5
-  // registerSemanticModelTools(server, [aircraftMetrics], {
-  //   queryClient: context.moose.client.query,
-  //   rowPolicyOptions: context.rowPolicyOptions,
-  // });
+  // See: https://docs.fiveonefour.com/moosestack/apis/semantic-layer
+  // Note: cast needed due to QueryModelBase type mismatch with defineQueryModel return type
+  registerModelTools(server, [aircraftMetrics] as any, context.moose.client.query);
   registerGetDataCatalogTool(server);
 
   return server;
@@ -65,6 +60,6 @@ export const mcpServer = new WebApp("mcpServer", app, {
   mountPath: "/tools",
   metadata: {
     description:
-      "MCP server exposing tenant-scoped semantic query tools via Express and WebApp",
+      "MCP server exposing aircraft tracking semantic query tools via Express and WebApp",
   },
 });
