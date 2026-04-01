@@ -531,7 +531,7 @@ For further hardening:
 - **Security**: readonly ClickHouse queries from agent, write only to alerts table
 - **Cost transparency**: measure cost per evaluation cycle, optimize prompt token usage
 
-## [todo] 11. Deploy
+## 11. Deploy
 
 See the [Deploy to Production](https://docs.fiveonefour.com/guides/chat-in-your-app/tutorial?lang=typescript#deploy-to-production) guide for full instructions.
 
