@@ -14,7 +14,7 @@ bash -i <(curl -fsSL https://fiveonefour.com/install.sh) 514,moose
 
 This installs both `514` and `moose` to `~/.local/bin/`. Verify with `514 --version` and `moose --version`.
 
-### Scaffold the project
+### Initialize the project
 
 Interactive mode:
 
@@ -33,13 +33,13 @@ moose harness init <project-name> typescript-agent
 This auto-detects your coding agent(s) and installs LSP by default. Optional flags:
 - `--agent claude-code` — target specific agents instead of auto-detecting (repeatable, e.g. `--agent claude-code --agent cursor`). Valid agents: `claude-code`, `cursor`, `vscode`, `copilot-cli`, `codex`, `zed`, and others.
 - `--no-lsp` — skip MooseStack LSP installation
-- `--no-fail-already-exists` — scaffold into an existing directory
+- `--no-fail-already-exists` — initialize into an existing directory
 
 The harness init does more than plain `moose init` — it also installs 514 agent skills, configures MCP for your coding agent(s), and sets up the MooseStack LSP.
 
 ### Validate the harness
 
-After scaffolding, verify the three pieces the harness installed:
+After initialization, verify the three pieces the harness installed:
 
 **Skills** — In Claude Code, run `/skills` to list available skills. You should see the 514 skills:
 - `514--cli`
@@ -258,6 +258,8 @@ If you have the `clickhouse--best-practices` skill installed (it comes with `moo
 - **`insert-async-small-batches`**: Using `IngestApi` with a stream destination provides Kafka buffering, so no need for async inserts.
 
 ### Define the model
+
+See the [aircraft-tracker example](https://github.com/514-labs/moosestack/tree/add-example-apps/examples/aircraft-tracker) for a complete reference of data models, workflows, and query models.
 
 Edit `app/ingest/models.ts`:
 - Define your TypeScript interface matching the data shape
