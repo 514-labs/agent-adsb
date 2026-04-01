@@ -29,17 +29,18 @@ export async function getDashboardSnapshot(
     limit: 5,
   });
 
+  // No rowPolicyOptions — ADS-B data is public, no tenant scoping needed
   const [[metrics], recentAircraft] = await Promise.all([
     executeReadonlySql<{
       totalDatapoints: number;
       emergencyCount: number;
       totalAircraft: number;
-    }>(queryClient, metricsQuery, { rowPolicyOptions }),
+    }>(queryClient, metricsQuery),
     executeReadonlySql<{
       hex: string;
       totalDatapoints: number;
       emergencyCount: number;
-    }>(queryClient, recentQuery, { rowPolicyOptions }),
+    }>(queryClient, recentQuery),
   ]);
 
   return {
