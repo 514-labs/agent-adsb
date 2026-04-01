@@ -1,6 +1,10 @@
 import { redirect } from "next/navigation";
 import type { JSX } from "react";
 import { auth, signIn, signOut } from "@/auth";
+import {
+  AltitudeTimeSeries,
+  EmergencyBreakdown,
+} from "@/components/dashboard-charts";
 import { LocalTenantPicker } from "@/dev/local-tenant-picker";
 import {
   getAiProvider,
@@ -216,6 +220,11 @@ export default async function Home({
               : "Add Langfuse keys to capture traces outside Moose"
             }
           />
+        </section>
+
+        <section className="mt-8 grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
+          <AltitudeTimeSeries data={(snapshot as any).altitudeTimeSeries ?? []} />
+          <EmergencyBreakdown data={(snapshot as any).emergencyBreakdown ?? []} />
         </section>
 
         <section className="mt-8 grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">

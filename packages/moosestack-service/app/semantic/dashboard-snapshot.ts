@@ -11,13 +11,21 @@ export interface DashboardSnapshot {
     source: string;
     timestamp: string;
   }>;
+  altitudeTimeSeries: Array<{
+    minute: string;
+    totalAircraft: number;
+    avgAltitude: number;
+  }>;
+  emergencyBreakdown: Array<{
+    emergency: string;
+    count: number;
+  }>;
 }
 
 export async function getDashboardSnapshot(
   queryClient: MooseUtils["client"]["query"],
   rowPolicyOptions: RowPolicyOptions,
 ): Promise<DashboardSnapshot> {
-  // Use the same semantic layer the agents use
   const metricsQuery = aircraftMetrics.toSql({
     metrics: ["totalDatapoints", "emergencyCount", "totalAircraft"],
   });
@@ -28,32 +36,62 @@ export async function getDashboardSnapshot(
     limit: 20,
   });
 
-  // No rowPolicyOptions — ADS-B data is public, no tenant scoping needed
-  const [[metrics], recentAircraft] = await Promise.all([
-    executeReadonlySql<{
-      totalDatapoints: number;
-      emergencyCount: number;
-      totalAircraft: number;
-    }>(queryClient, metricsQuery),
-    executeReadonlySql<{
-      hex: string;
-      avgAltitude: number;
-      avgGroundSpeed: number;
-      emergencyCount: number;
-    }>(queryClient, recentQuery),
-  ]);
+  const timeSeriesQuery = aircraftMetrics.toSql({
+    dimensions: ["minute"],
+    metrics: ["totalAircraft", "avgAltitude"],
+  });
+
+  const emergencyQuery = aircraftMetrics.toSql({
+    dimensions: ["emergency"],
+    metrics: ["totalAircraft"],
+  });
+
+  const [[metrics], recentAircraft, timeSeries, emergencyData] =
+    await Promise.all([
+      executeReadonlySql<{
+        totalDatapoints: number;
+        emergencyCount: number;
+        totalAircraft: number;
+      }>(queryClient, metricsQuery),
+      executeReadonlySql<{
+        hex: string;
+        avgAltitude: number;
+        avgGroundSpeed: number;
+        emergencyCount: number;
+      }>(queryClient, recentQuery),
+      executeReadonlySql<{
+        minute: string;
+        totalAircraft: number;
+        avgAltitude: number;
+      }>(queryClient, timeSeriesQuery),
+      executeReadonlySql<{
+        emergency: string;
+        totalAircraft: number;
+      }>(queryClient, emergencyQuery),
+    ]);
 
   return {
     knowledgeMetrics: {
       totalRecords: metrics?.totalDatapoints ?? 0,
       highPriorityRecords: metrics?.emergencyCount ?? 0,
     },
-    recentKnowledge: recentAircraft.filter((ac) => (ac.avgAltitude ?? 0) > 0).map((ac) => ({
-      headline: `${ac.hex} — avg ${Math.round(ac.avgAltitude ?? 0).toLocaleString()} ft, ${Math.round(ac.avgGroundSpeed ?? 0)} kts`,
-      category: ac.emergencyCount > 0 ? "EMERGENCY" : "TRACKING",
-      priority: ac.emergencyCount > 0 ? "high" : "normal",
-      source: "adsb.lol",
-      timestamp: new Date().toISOString(),
-    })),
+    recentKnowledge: recentAircraft
+      .filter((ac) => (ac.avgAltitude ?? 0) > 0)
+      .map((ac) => ({
+        headline: `${ac.hex} — avg ${Math.round(ac.avgAltitude ?? 0).toLocaleString()} ft, ${Math.round(ac.avgGroundSpeed ?? 0)} kts`,
+        category: ac.emergencyCount > 0 ? "EMERGENCY" : "TRACKING",
+        priority: ac.emergencyCount > 0 ? "high" : "normal",
+        source: "adsb.lol",
+        timestamp: new Date().toISOString(),
+      })),
+    altitudeTimeSeries: timeSeries
+      .sort((a, b) => a.minute.localeCompare(b.minute))
+      .slice(-30),
+    emergencyBreakdown: emergencyData
+      .map((e) => ({
+        emergency: e.emergency || "none",
+        count: e.totalAircraft,
+      }))
+      .sort((a, b) => b.count - a.count),
   };
 }

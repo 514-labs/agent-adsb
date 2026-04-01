@@ -19,7 +19,20 @@ const DashboardSnapshotSchema = z.object({
       timestamp: z.string(),
     }),
   ),
-}) satisfies z.ZodType<DashboardSnapshot>;
+  altitudeTimeSeries: z.array(
+    z.object({
+      minute: z.string(),
+      totalAircraft: z.number(),
+      avgAltitude: z.number(),
+    }),
+  ).optional(),
+  emergencyBreakdown: z.array(
+    z.object({
+      emergency: z.string(),
+      count: z.number(),
+    }),
+  ).optional(),
+});
 
 export class DashboardSnapshotUnauthorizedError extends Error {
   constructor() {
