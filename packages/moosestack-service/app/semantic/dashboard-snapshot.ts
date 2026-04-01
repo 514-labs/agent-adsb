@@ -1,6 +1,6 @@
 import type { MooseUtils, RowPolicyOptions } from "@514labs/moose-lib";
 import { aircraftMetrics } from "./aircraft-metrics";
-import { executeReadonlySql } from "../data/clickhouse/readonly-query";
+import { executeReadonlySql, executeReadonlyStatement } from "../data/clickhouse/readonly-query";
 
 export interface DashboardSnapshot {
   knowledgeMetrics: { totalRecords: number; highPriorityRecords: number };
@@ -19,6 +19,15 @@ export interface DashboardSnapshot {
   emergencyBreakdown: Array<{
     emergency: string;
     count: number;
+  }>;
+  aircraftPositions: Array<{
+    hex: string;
+    lat: number;
+    lon: number;
+    alt_baro: number;
+    gs: number;
+    flight: string;
+    emergency: string;
   }>;
 }
 
@@ -46,7 +55,15 @@ export async function getDashboardSnapshot(
     metrics: ["totalAircraft"],
   });
 
-  const [[metrics], recentAircraft, timeSeries, emergencyData] =
+  const positionsQuery = `
+    SELECT hex, lat, lon, alt_baro, gs, flight, emergency
+    FROM aircraft_tracking
+    WHERE polled_at = (SELECT max(polled_at) FROM aircraft_tracking)
+      AND lat IS NOT NULL AND lon IS NOT NULL
+    LIMIT 500
+  `;
+
+  const [[metrics], recentAircraft, timeSeries, emergencyData, positions] =
     await Promise.all([
       executeReadonlySql<{
         totalDatapoints: number;
@@ -68,6 +85,15 @@ export async function getDashboardSnapshot(
         emergency: string;
         totalAircraft: number;
       }>(queryClient, emergencyQuery),
+      executeReadonlyStatement<{
+        hex: string;
+        lat: number;
+        lon: number;
+        alt_baro: number;
+        gs: number;
+        flight: string;
+        emergency: string;
+      }>(queryClient, positionsQuery),
     ]);
 
   return {
@@ -93,5 +119,6 @@ export async function getDashboardSnapshot(
         count: e.totalAircraft,
       }))
       .sort((a, b) => b.count - a.count),
+    aircraftPositions: positions,
   };
 }

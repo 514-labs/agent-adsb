@@ -32,6 +32,17 @@ const DashboardSnapshotSchema = z.object({
       count: z.number(),
     }),
   ).optional(),
+  aircraftPositions: z.array(
+    z.object({
+      hex: z.string(),
+      lat: z.number(),
+      lon: z.number(),
+      alt_baro: z.number(),
+      gs: z.number(),
+      flight: z.string(),
+      emergency: z.string(),
+    }),
+  ).optional(),
 });
 
 export class DashboardSnapshotUnauthorizedError extends Error {

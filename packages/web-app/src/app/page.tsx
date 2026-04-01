@@ -1,6 +1,7 @@
 import { redirect } from "next/navigation";
 import type { JSX } from "react";
 import { auth, signIn, signOut } from "@/auth";
+import { AircraftMap } from "@/components/aircraft-map";
 import {
   AltitudeTimeSeries,
   EmergencyBreakdown,
@@ -220,6 +221,10 @@ export default async function Home({
               : "Add Langfuse keys to capture traces outside Moose"
             }
           />
+        </section>
+
+        <section className="mt-8">
+          <AircraftMap positions={(snapshot as any).aircraftPositions ?? []} />
         </section>
 
         <section className="mt-8 grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">
