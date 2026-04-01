@@ -553,7 +553,10 @@ In short:
 **Vercel** (web app):
 - `MOOSE_SERVICE_URL` — URL of your deployed Moose service (e.g. `https://your-project.514.dev`)
 - `AI_PROVIDER` — `anthropic`, `openai`, or `bedrock`
-- `ANTHROPIC_API_KEY` (or equivalent for your provider)
+- Provider credentials (set the ones for your chosen provider):
+  - Anthropic: `ANTHROPIC_API_KEY`
+  - OpenAI: `OPENAI_API_KEY`
+  - Bedrock: `AWS_REGION`, `BEDROCK_MODEL_ID`, `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` (or `AWS_PROFILE`)
 - `AUTH_SECRET` — Auth.js session secret (generate a new one for production)
 - `MOOSE_AUTH_MODE` — set to `oidc` for production
 - `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` — your production OIDC provider
