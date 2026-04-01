@@ -68,16 +68,18 @@ export async function getDashboardSnapshot(
   `;
 
   const tracksQuery = `
-    SELECT hex, groupArray(tuple(lon, lat)) as positions
+    SELECT hex,
+           groupArray(lon) as lons,
+           groupArray(lat) as lats
     FROM (
-      SELECT hex, lon, lat, polled_at
+      SELECT hex, lon, lat
       FROM aircraft_tracking
       WHERE polled_at >= now() - INTERVAL 10 MINUTE
         AND lat IS NOT NULL AND lon IS NOT NULL
       ORDER BY hex, polled_at
     )
     GROUP BY hex
-    HAVING length(positions) > 1
+    HAVING length(lons) > 1
     LIMIT 200
   `;
 
@@ -114,7 +116,8 @@ export async function getDashboardSnapshot(
       }>(queryClient, positionsQuery),
       executeReadonlyStatement<{
         hex: string;
-        positions: Array<[number, number]>;
+        lons: number[];
+        lats: number[];
       }>(queryClient, tracksQuery),
     ]);
 
@@ -142,6 +145,9 @@ export async function getDashboardSnapshot(
       }))
       .sort((a, b) => b.count - a.count),
     aircraftPositions: positions,
-    aircraftTracks: tracks,
+    aircraftTracks: tracks.map((t) => ({
+      hex: t.hex,
+      positions: t.lons.map((lon, i) => [lon, t.lats[i]] as [number, number]),
+    })),
   };
 }
