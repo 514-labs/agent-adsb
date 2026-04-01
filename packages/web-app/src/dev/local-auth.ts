@@ -9,17 +9,16 @@ const LOCAL_ID_TOKEN_TTL_SECONDS = 60 * 60;
 
 export const LOCAL_TENANTS = [
   {
-    id: "acme",
-    name: "ACME Fleet",
-    email: "ops@acme.example",
-    description: "Brake alerts and support volumes rising in the north-east.",
+    id: "norad",
+    name: "NORAD Watch",
+    email: "ops@norad.example",
+    description: "North American airspace monitoring and anomaly detection.",
   },
   {
-    id: "globex",
-    name: "Globex Mobility",
-    email: "control@globex.example",
-    description:
-      "Seattle hub is close to capacity with healthy battery trends.",
+    id: "eurocontrol",
+    name: "Eurocontrol Ops",
+    email: "control@eurocontrol.example",
+    description: "European military traffic analysis and pattern recognition.",
   },
 ] as const;
 

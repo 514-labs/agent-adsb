@@ -60,14 +60,12 @@ export default async function Home({
               </div>
               <div className="space-y-4">
                 <h1 className="max-w-3xl text-4xl font-semibold tracking-tight sm:text-5xl">
-                  Production-shaped agent starter with tenant RLS, MCP tools,
-                  and Langfuse tracing built in.
+                  ADS-B Flight Anomaly Monitor
                 </h1>
                 <p className="max-w-2xl text-lg text-muted-foreground">
-                  Sign in as a seeded tenant to explore Moose-owned dashboard
-                  APIs, tenant-scoped metrics, and the chat-over-data workflow.
-                  Swap the local login for your OIDC provider when you move to
-                  production.
+                  Live military aircraft tracking with anomaly detection.
+                  Chat with an AI agent that monitors ADS-B data for emergency
+                  squawks, rapid descents, and unusual flight patterns.
                 </p>
               </div>
 
@@ -167,12 +165,13 @@ export default async function Home({
             </div>
             <div>
               <h1 className="text-4xl font-semibold tracking-tight">
-                Tenant-scoped agent dashboard
+                Flight Anomaly Dashboard
               </h1>
               <p className="mt-2 max-w-3xl text-muted-foreground">
-                Moose-owned dashboard APIs and MCP chat tool calls share the
-                same tenant-scoped data contract. Langfuse captures traces
-                externally when configured.
+                Real-time military aircraft monitoring with AI-powered anomaly
+                detection. Every query is traced in Langfuse, every tool call
+                flows through the semantic layer, and every detection decision
+                is auditable.
               </p>
             </div>
           </div>
@@ -194,14 +193,14 @@ export default async function Home({
 
         <section className="mt-8 grid gap-4 md:grid-cols-2 xl:grid-cols-4">
           <MetricCard
-            label="Knowledge Records"
+            label="Data Points"
             value={String(snapshot.knowledgeMetrics.totalRecords)}
-            helper="Seeded records available to the dashboard and MCP tools"
+            helper="ADS-B records ingested from live military aircraft feeds"
           />
           <MetricCard
-            label="High Priority"
+            label="Anomalies"
             value={String(snapshot.knowledgeMetrics.highPriorityRecords)}
-            helper="Signals marked high priority in the last 7 days"
+            helper="Emergency squawks, rapid descents, and unusual patterns detected"
           />
           <MetricCard
             label="AI Provider"
@@ -224,11 +223,10 @@ export default async function Home({
             <div className="mb-4 flex items-center justify-between">
               <div>
                 <h2 className="text-xl font-semibold">
-                  Recent tenant knowledge
+                  Recent Activity
                 </h2>
                 <p className="text-sm text-muted-foreground">
-                  Seeded starter data available through both the dashboard and
-                  MCP tools.
+                  Latest aircraft tracking events and anomaly detections.
                 </p>
               </div>
             </div>
@@ -261,21 +259,19 @@ export default async function Home({
             <div className="rounded-3xl border bg-card/85 p-6 shadow-sm">
               <h2 className="text-xl font-semibold">Try in chat</h2>
               <p className="mt-1 text-sm text-muted-foreground">
-                The chat runtime uses the same tenant JWT as the dashboard and
-                answers with tenant-scoped semantic tools. If Langfuse is
-                configured, model and tool traces are emitted there.
+                Ask the AI agent about aircraft activity. Every query uses
+                the semantic layer and is traced in Langfuse.
               </p>
 
               <div className="mt-5 space-y-4">
                 <div className="rounded-2xl border p-3 text-sm text-muted-foreground">
-                  “Summarize the highest-priority signals for this tenant.”
+                  &ldquo;How many military aircraft are in the air right now?&rdquo;
                 </div>
                 <div className="rounded-2xl border p-3 text-sm text-muted-foreground">
-                  “Break down the high-priority records by category for this
-                  tenant.”
+                  &ldquo;Are there any emergency squawks or unusual activity?&rdquo;
                 </div>
                 <div className="rounded-2xl border p-3 text-sm text-muted-foreground">
-                  “Which categories changed most recently for this tenant?”
+                  &ldquo;Show me aircraft with rapid descent rates.&rdquo;
                 </div>
               </div>
             </div>

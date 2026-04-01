@@ -376,55 +376,53 @@ FROM aircraft_tracking
 
 ## 5. Build the Semantic Layer
 
-Define query models using `defineQueryModel` in `app/semantic/`. A query model declares dimensions, metrics, and filters once — they're then available via REST API, MCP tools, and AI SDK consumers.
+The semantic layer defines *what questions can be asked* about your data. Query models declare dimensions, metrics, and filters once — they're then exposed as typed MCP tools that agents call, and as REST APIs the dashboard uses. This means the chat and the dashboard share the same source of truth.
 
-### Define a query model
+See the [ClickHouse metrics layer blog post](https://clickhouse.com/blog/metrics-layer-with-fiveonefour) for background on this pattern.
 
-Create a file in `app/semantic/` (e.g. `aircraft-metrics.ts`):
+### What to build
 
-```typescript
-import { defineQueryModel, sql, count, countDistinct } from "@514labs/moose-lib";
-import { MyTable } from "../ingest/models";
+Create a query model in `app/semantic/` using `defineQueryModel`. Think about:
 
-export const myMetrics = defineQueryModel({
-  name: "query_my_metrics",
-  description: "Description LLMs read to decide when to call this tool",
-  table: MyTable,
-  dimensions: { /* columns consumers can GROUP BY */ },
-  metrics: { /* aggregate computations */ },
-  filters: { /* which columns can be filtered and with which operators */ },
-  sortable: [/* fields that can appear in ORDER BY */] as const,
-  defaults: { metrics: ["totalRecords"], limit: 100, maxLimit: 1000 },
-});
-```
+- **Dimensions**: what should users/agents be able to group by? (e.g. aircraft hex, emergency status, time buckets)
+- **Metrics**: what aggregations matter? (e.g. total aircraft, average altitude, emergency count, min baro_rate for descent detection)
+- **Filters**: what should be filterable? (e.g. hex, time range, emergency status, squawk code)
+- **Description**: this is what the LLM reads to decide when to call the tool — make it specific about what data is available and what the filters mean
 
-Export it from `app/index.ts`.
+The template's `app/semantic/knowledge.ts` has a working example of `defineQueryModel` with dimensions, metrics, filters, and column-level query models. The [aircraft-tracker example](https://github.com/514-labs/moosestack/tree/add-example-apps/examples/aircraft-tracker/packages/moosestack-service/app/query-models) shows a more complete aircraft-specific version.
 
-> **Note**: Use `sql.fragment` (not bare `sql`) for expressions inside query models — e.g. `agg: sql.fragment\`avg(gs)\``. The LSP validates SQL fragments and will show "Invalid SQL" errors if you use `sql` directly. Some MooseStack examples use bare `sql` which also works at runtime, but `sql.fragment` is the correct form for inline expressions.
+> **Note**: Use `sql.fragment` (not bare `sql`) for expressions inside query models — e.g. `agg: sql.fragment\`avg(gs)\``. The LSP will show "Invalid SQL" errors if you use bare `sql`.
 
-### How agents access data
+### Wire into MCP
 
-The template's MCP server (`app/mcp/server.ts`) exposes query models as typed MCP tools via `registerSemanticModelTools`. This means agents query through the semantic layer — they get tools with typed dimensions, metrics, and filters as parameters, not raw SQL.
+Register your query models as MCP tools in `app/mcp/server.ts` using `registerSemanticModelTools`. This gives agents typed tools with your dimensions, metrics, and filters as parameters — they don't need to write raw SQL.
 
-The MCP server also exposes `get_data_catalog` for schema discovery.
+The template's `server.ts` has the pattern: import your models, pass them to `registerModelTools` inside `createMcpServer`.
 
-To add your query models as MCP tools, register them in `app/mcp/server.ts`:
+<!-- INTERNAL NOTE for @callicles: Two issues with registerModelTools:
+1. Type bug: defineQueryModel() return type doesn't satisfy QueryModelBase. Metrics/dimensions have extra 
+   properties (agg, as, column) that fail TS structural typing against Record<string, { description?: string }>.
+   The moose-lib comment says "Any QueryModel from defineQueryModel() satisfies this structurally" but it doesn't.
+   Workaround: `registerModelTools(server, [model] as any, queryClient)`.
+2. Docs mismatch: semantic layer docs show a callback pattern `registerModelTools(server, models, async (model, request, limit) => {...})`
+   but the actual shipped signature (moose-lib 0.6.463) is `registerModelTools(server, models, queryClient)`. -->
 
-```typescript
-import { registerSemanticModelTools } from "./tools/register-semantic-model-tools";
-import { myMetrics } from "../semantic/my-metrics";
+### Clean up
 
-registerSemanticModelTools(
-  server,
-  [myMetrics],
-  { queryClient: context.moose.client.query, rowPolicyOptions: context.rowPolicyOptions },
-);
-```
+- Remove or replace `app/semantic/knowledge.ts` (the stubbed TenantKnowledge query models)
+- Export your new semantic model from `app/index.ts`
 
-This ensures the chat agent and the dashboard use the same metric definitions — the semantic layer is the single source of truth. See the [ClickHouse metrics layer blog post](https://clickhouse.com/blog/metrics-layer-with-fiveonefour) for more on this pattern.
+### Verify
 
-- **Clean up**: remove `app/semantic/knowledge.ts` and old contract types
-- Verify: sign in and ask the chat about your data — the agent should use `query_clickhouse` to query your table
+- Moose should hot-reload the changes — check `get_infra_map` to confirm
+- Sign in and ask the chat about your data — you should see your semantic query tools (e.g. "Query Aircraft Metrics") appear as tool calls, not raw SQL
+- Check Langfuse traces to confirm tool calls flow through the semantic layer
+
+### What good looks like vs what to watch out for
+
+**Good**: Agent calls "Query Aircraft Metrics" with `{ metrics: ["totalAircraft", "emergencyCount"], filters: { polledAt: { gte: "..." } } }` — typed, constrained, auditable.
+
+**Bad**: Agent writes raw `SELECT count(DISTINCT hex) FROM aircraft_tracking WHERE ...` — bypasses the semantic layer, no shared definitions, harder to audit.
 
 ## [todo] 6. Customize Your Agents
 
@@ -463,9 +461,26 @@ Changes to `packages/agent-runtime/` require a rebuild since it's a shared packa
 pnpm build
 ```
 
-Then restart the web app (or `pnpm dev:start`) and test the chat. The agent should now respond with domain-appropriate answers using your data.
+Then restart the web app (or `pnpm dev:start`) and test the chat. The agent should now respond with domain-appropriate answers using your data and semantic query tools.
+
+![Agent using semantic query tools for aircraft data](images/agent-6.png)
 
 > **Gotcha**: The Moose service hot-reloads `app/` changes, but the web app and agent-runtime are separate packages. Changes to `agent-runtime` or `agent-contracts` need `pnpm build` to take effect.
+
+### Customize the frontend (optional)
+
+The web app in `packages/web-app/` is a standard Next.js app — customize it however you like. Things you'll likely want to change:
+
+- **Dashboard page** (`src/app/page.tsx`) — the template shows "Knowledge Records" and "High Priority" cards. Replace with dashboard cards relevant to your domain.
+- **Chat example prompts** — update the suggested prompts in the chat panel to match your data.
+- **Landing page copy** — the template describes itself as a "tenant-scoped agent dashboard". Change this to describe your app.
+
+The template ships with a two-tenant login (ACME Fleet / Globex Mobility) to demonstrate row-level security. For your app you might:
+- Keep multi-tenant auth if your data is tenant-scoped
+- Simplify to a single login if your data is public (like ADS-B)
+- Remove the local mock OIDC entirely and wire up your own auth
+
+The auth plumbing is fairly deep in the template — if you don't need multi-tenancy, the easiest path is to keep one tenant and ignore the other rather than ripping auth out.
 
 ## [todo] 7. Create New APIs and MCP Tools
 
