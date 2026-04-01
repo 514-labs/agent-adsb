@@ -25,7 +25,7 @@ export async function getDashboardSnapshot(
   const recentQuery = aircraftMetrics.toSql({
     dimensions: ["hex"],
     metrics: ["totalAircraft", "avgAltitude", "avgGroundSpeed", "emergencyCount"],
-    orderBy: [["avgAltitude", "DESC"]],
+    orderBy: [["totalDatapoints", "DESC"]],
     limit: 5,
   });
 
