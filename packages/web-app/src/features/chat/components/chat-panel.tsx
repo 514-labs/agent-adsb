@@ -69,12 +69,13 @@ function AgentInfoTooltip() {
         type="button"
         aria-label="Agent info"
         onClick={() => setOpen(!open)}
-        className="text-muted-foreground hover:text-foreground transition-colors"
+        className="flex items-center gap-1 text-muted-foreground hover:text-foreground transition-colors text-xs"
       >
-        <Info className="w-4 h-4" />
+        <span>Agent Info</span>
+        <Info className="w-3.5 h-3.5" />
       </button>
       {open && (
-        <div className="absolute top-8 left-0 z-50 w-[calc(100vw-2rem)] max-w-md max-h-96 overflow-y-auto rounded-lg border bg-popover p-4 shadow-lg text-xs">
+        <div className="absolute top-8 right-0 z-50 w-[calc(100vw-2rem)] max-w-md max-h-96 overflow-y-auto rounded-lg border bg-popover p-4 shadow-lg text-xs">
           <div className="flex items-center justify-between mb-2">
             <span className="font-semibold text-sm">Agent System Prompt</span>
             <button
@@ -148,19 +149,21 @@ export function ChatPanel({ onClose }: ChatPanelProps) {
           <div className="flex items-center gap-2">
             <MessageSquare className="w-4 h-4 text-primary" />
             <span>Chat</span>
-            <AgentInfoTooltip />
           </div>
-          {onClose && (
-            <Button
-              aria-label="Close chat panel"
-              variant="ghost"
-              size="sm"
-              onClick={onClose}
-              className="h-6 w-6 p-0 hover:bg-accent"
-            >
-              <X className="w-4 h-4" />
-            </Button>
-          )}
+          <div className="flex items-center gap-3">
+            <AgentInfoTooltip />
+            {onClose && (
+              <Button
+                aria-label="Close chat panel"
+                variant="ghost"
+                size="sm"
+                onClick={onClose}
+                className="h-6 w-6 p-0 hover:bg-accent"
+              >
+                <X className="w-4 h-4" />
+              </Button>
+            )}
+          </div>
         </div>
       </div>
 
