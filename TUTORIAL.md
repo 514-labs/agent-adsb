@@ -507,6 +507,12 @@ For future extension:
 
 For this app, ADS-B data is public — we simplified to a single tenant ("NORAD Watch") and removed `SelectRowPolicy`. The template's auth infrastructure (JWT-backed OIDC) remains in place.
 
+If your app needs tenant isolation, the template has a working reference:
+- **Row policy definition**: see `SelectRowPolicy` in the [template's original models.ts](https://github.com/514-labs/moosestack/blob/main/templates/typescript-agent/packages/moosestack-service/app/ingest/models.ts) — ties a table column to a JWT claim
+- **Tenant context middleware**: `app/http/context/tenant-context.ts` extracts the tenant ID from the JWT and passes `rowPolicyOptions` to ClickHouse queries
+- **JWT configuration**: see the [JWT Authentication docs](https://docs.fiveonefour.com/moosestack/apis/auth) for setting up `moose.config.toml` with your identity provider's public key, issuer, and audience
+- **Local dev flow**: `packages/web-app/src/dev/local-auth.ts` mints short-lived JWTs for the local tenant picker
+
 ## [todo] 9. Configure Guardrails
 
 - Define guardrail rules for the anomaly agent
