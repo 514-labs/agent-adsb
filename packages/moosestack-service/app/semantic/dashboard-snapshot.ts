@@ -25,7 +25,7 @@ export async function getDashboardSnapshot(
   const recentQuery = aircraftMetrics.toSql({
     dimensions: ["hex"],
     metrics: ["avgAltitude", "avgGroundSpeed", "emergencyCount"],
-    limit: 5,
+    limit: 20,
   });
 
   // No rowPolicyOptions — ADS-B data is public, no tenant scoping needed
@@ -48,7 +48,7 @@ export async function getDashboardSnapshot(
       totalRecords: metrics?.totalDatapoints ?? 0,
       highPriorityRecords: metrics?.emergencyCount ?? 0,
     },
-    recentKnowledge: recentAircraft.map((ac) => ({
+    recentKnowledge: recentAircraft.filter((ac) => (ac.avgAltitude ?? 0) > 0).map((ac) => ({
       headline: `${ac.hex} — avg ${Math.round(ac.avgAltitude ?? 0).toLocaleString()} ft, ${Math.round(ac.avgGroundSpeed ?? 0)} kts`,
       category: ac.emergencyCount > 0 ? "EMERGENCY" : "TRACKING",
       priority: ac.emergencyCount > 0 ? "high" : "normal",
