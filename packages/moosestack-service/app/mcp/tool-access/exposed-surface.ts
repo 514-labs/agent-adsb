@@ -1,4 +1,4 @@
-import { tenantIsolation } from "../../ingest/models";
+import { AircraftTrackingTable } from "../../ingest/models";
 import {
   createToolAccessPolicy,
   type DataCatalogResponse,
@@ -22,10 +22,9 @@ function isRuntimeTable(value: unknown): value is RuntimeTable {
   );
 }
 
-const configuredTables = tenantIsolation.config.tables;
-const EXPOSED_TABLES = configuredTables.filter(isRuntimeTable);
+const EXPOSED_TABLES = [AircraftTrackingTable].filter(isRuntimeTable);
 
-if (EXPOSED_TABLES.length !== configuredTables.length) {
+if (EXPOSED_TABLES.length === 0) {
   throw new Error(
     "All exposed tables must define columnArray and generateTableName().",
   );

@@ -7,12 +7,11 @@ import {
   requireTenantMoose,
   type TenantMooseContext,
 } from "../http/context/tenant-context";
-import {
-  tenantKnowledgeMetricsModel,
-  tenantKnowledgeRecordsModel,
-} from "../semantic/knowledge";
 import { registerGetDataCatalogTool } from "./tools/get-data-catalog";
-import { registerSemanticModelTools } from "./tools/register-semantic-model-tools";
+
+// TODO: Register aircraft query models as semantic tools in Step 5
+// import { registerSemanticModelTools } from "./tools/register-semantic-model-tools";
+// import { aircraftMetrics } from "../semantic/aircraft-metrics";
 
 const app = express();
 app.use(express.json());
@@ -26,14 +25,11 @@ function createMcpServer(
     version: "1.0.0",
   });
 
-  registerSemanticModelTools(
-    server,
-    [tenantKnowledgeMetricsModel, tenantKnowledgeRecordsModel],
-    {
-      queryClient: context.moose.client.query,
-      rowPolicyOptions: context.rowPolicyOptions,
-    },
-  );
+  // TODO: Re-enable once aircraft query models are defined in Step 5
+  // registerSemanticModelTools(server, [aircraftMetrics], {
+  //   queryClient: context.moose.client.query,
+  //   rowPolicyOptions: context.rowPolicyOptions,
+  // });
   registerGetDataCatalogTool(server);
 
   return server;
