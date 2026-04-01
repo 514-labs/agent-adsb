@@ -2,7 +2,7 @@
 
 Real-time military aircraft monitoring with AI-powered anomaly detection. Built on the [MooseStack](https://docs.fiveonefour.com/moosestack) `typescript-agent` template.
 
-![Flight Anomaly Dashboard](images/agent-7.png)
+![Flight Anomaly Dashboard](images/agent-10.png)
 
 ## What it does
 

@@ -588,7 +588,7 @@ In short:
 
 ## Final Product
 
-![Flight Anomaly Dashboard with chat, agent info, and live data](images/agent-7.png)
+![Flight Anomaly Dashboard with aircraft type lookup, map, and live data](images/agent-10.png)
 
 ---
 
