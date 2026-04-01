@@ -14,12 +14,6 @@ export const LOCAL_TENANTS = [
     email: "ops@norad.example",
     description: "North American airspace monitoring and anomaly detection.",
   },
-  {
-    id: "eurocontrol",
-    name: "Eurocontrol Ops",
-    email: "control@eurocontrol.example",
-    description: "European military traffic analysis and pattern recognition.",
-  },
 ] as const;
 
 export type LocalTenant = (typeof LOCAL_TENANTS)[number];

@@ -24,8 +24,8 @@ export async function getDashboardSnapshot(
 
   const recentQuery = aircraftMetrics.toSql({
     dimensions: ["hex"],
-    metrics: ["totalDatapoints", "emergencyCount"],
-    orderBy: [["totalDatapoints", "DESC"]],
+    metrics: ["totalAircraft", "avgAltitude", "avgGroundSpeed", "emergencyCount"],
+    orderBy: [["avgAltitude", "DESC"]],
     limit: 5,
   });
 
@@ -38,7 +38,9 @@ export async function getDashboardSnapshot(
     }>(queryClient, metricsQuery),
     executeReadonlySql<{
       hex: string;
-      totalDatapoints: number;
+      totalAircraft: number;
+      avgAltitude: number;
+      avgGroundSpeed: number;
       emergencyCount: number;
     }>(queryClient, recentQuery),
   ]);
@@ -49,7 +51,7 @@ export async function getDashboardSnapshot(
       highPriorityRecords: metrics?.emergencyCount ?? 0,
     },
     recentKnowledge: recentAircraft.map((ac) => ({
-      headline: `${ac.hex} — ${ac.totalDatapoints} data points`,
+      headline: `${ac.hex} — avg ${Math.round(ac.avgAltitude ?? 0).toLocaleString()} ft, ${Math.round(ac.avgGroundSpeed ?? 0)} kts`,
       category: ac.emergencyCount > 0 ? "EMERGENCY" : "TRACKING",
       priority: ac.emergencyCount > 0 ? "high" : "normal",
       source: "adsb.lol",
