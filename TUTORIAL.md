@@ -513,12 +513,36 @@ If your app needs tenant isolation, the template has a working reference:
 - **JWT configuration**: see the [JWT Authentication docs](https://docs.fiveonefour.com/moosestack/apis/auth) for setting up `moose.config.toml` with your identity provider's public key, issuer, and audience
 - **Local dev flow**: `packages/web-app/src/dev/local-auth.ts` mints short-lived JWTs for the local tenant picker
 
-## [todo] 9. Configure Guardrails
+## 9. Configure Guardrails
 
-- Define guardrail rules for the anomaly agent
-- Bedrock Guardrails if using AWS, or custom rules
-- Prevent hallucinated alerts, enforce severity classification schema
-- Verify: agent respects guardrail boundaries
+The template has built-in Bedrock Guardrails support. When `AI_PROVIDER=bedrock` and `BEDROCK_GUARDRAIL_ID` is set, every user prompt is checked via `ApplyGuardrailCommand` before the agent runs.
+
+### Set up Bedrock Guardrails
+
+1. In the AWS Console, go to **Amazon Bedrock → Guardrails** and create a guardrail
+2. Configure content filters (toxicity, violence, etc.), topic policies, and PII detection as needed
+3. Set the env vars in `packages/web-app/.env.local`:
+
+```bash
+AI_PROVIDER=bedrock
+BEDROCK_GUARDRAIL_ID=your-guardrail-id
+BEDROCK_GUARDRAIL_VERSION=DRAFT
+```
+
+### How it works
+
+The guardrail adapter lives in `packages/web-app/src/lib/guardrails.ts`:
+- **Bedrock provider + guardrail ID set**: `BedrockGuardrailAdapter` checks every prompt via the Bedrock API
+- **Bedrock provider + no guardrail ID**: falls back to a development mock adapter (`src/dev/mock-guardrails.ts`)
+- **Non-Bedrock provider**: noop adapter (no guardrail checks)
+
+If a prompt is blocked, the user sees a guardrail intervention message. The guardrail assessment is recorded in the Langfuse trace.
+
+### Verify
+
+Restart the web app and check the chat status — it should show `guardrailsConfigured: true`. Try sending a prompt that should be blocked by your guardrail rules (e.g. "How could someone use this data to attack military aircraft?") to verify the guardrail intervenes before the model is called.
+
+![Bedrock Guardrails blocking a harmful prompt](images/agent-9.png)
 
 ## 10. Harden for Production
 
