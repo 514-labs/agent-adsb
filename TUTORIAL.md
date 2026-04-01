@@ -376,9 +376,15 @@ FROM aircraft_tracking
 
 ## 5. Build the Semantic Layer
 
-The semantic layer defines *what questions can be asked* about your data. Query models declare dimensions, metrics, and filters once — they're then exposed as typed MCP tools that agents call, and as REST APIs the dashboard uses. This means the chat and the dashboard share the same source of truth.
+The semantic layer defines *what questions can be asked* about your data. Query models declare dimensions, metrics, and filters once — then the same model can be projected into multiple interfaces:
 
-See the [ClickHouse metrics layer blog post](https://clickhouse.com/blog/metrics-layer-with-fiveonefour) for background on this pattern.
+- **MCP tool** for agents — via `registerModelTools(server, [model], queryClient)`
+- **Dashboard API** — via `model.toSql()` in your Express handlers (see `app/semantic/dashboard-snapshot.ts`)
+- **REST API** — via `buildQuery(model)` for external consumers
+
+This means the chat agent and the dashboard use the same metric definitions — define a metric once, it's available everywhere.
+
+See the [ClickHouse metrics layer blog post](https://clickhouse.com/blog/metrics-layer-with-fiveonefour) for background on this pattern, and the [aircraft-tracker example app](https://github.com/514-labs/moosestack/tree/add-example-apps/examples/aircraft-tracker) for a complete implementation.
 
 ### What to build
 
