@@ -309,11 +309,12 @@ Things that would help:
 - The moose dev file watcher should surface the actual TS error messages, not just the count
 - Consider having `moose harness init` accept a --bare flag that skips example data entirely -->
 
-### Verify with moose-dev MCP
+### Verify
 
-Use the moose-dev MCP tools to verify:
+Use the moose-dev MCP tools or `moose query` to verify:
 - `get_infra_map` — confirm your new table, topic, and ingest API appear
-- `query_olap` with `DESCRIBE TABLE <your_table>` — verify column types, defaults, and nullability match your intent
+- `moose query "DESCRIBE TABLE aircraft_tracking"` — verify column types, defaults, and nullability match your intent
+- `moose query "SELECT count() FROM aircraft_tracking"` — should return 0 (no data yet)
 
 ## 4. Set Up Data Ingest
 
@@ -366,17 +367,15 @@ When mapping API responses to your model:
 - Pass `null` for fields that are `?` (Nullable) and missing from the API response
 - Add an ingestion timestamp (`polled_at`) so you know when each snapshot was captured
 
-### Verify with moose-dev MCP
+### Verify
 
-After the workflow runs for a few cycles:
-- `get_infra_map` — confirm the workflow appears in the component list
-- `query_olap` — check data is flowing:
+After the workflow runs for a few cycles, check data is flowing:
 
-```sql
-SELECT count() as total_records, uniq(hex) as unique_aircraft,
-       min(polled_at) as earliest, max(polled_at) as latest
-FROM aircraft_tracking
+```bash
+moose query "SELECT count() as total_records, uniq(hex) as unique_aircraft, min(polled_at) as earliest, max(polled_at) as latest FROM aircraft_tracking"
 ```
+
+You can also use `get_infra_map` via the moose-dev MCP to confirm the workflow appears.
 
 - **Clean up**: remove `seed/tenant_knowledge.sql` and update `scripts/seed.mjs` if no longer needed
 
@@ -479,22 +478,58 @@ Then restart the web app (or `pnpm dev:start`) and test the chat. The agent shou
 
 > **Gotcha**: The Moose service hot-reloads `app/` changes, but the web app and agent-runtime are separate packages. Changes to `agent-runtime` or `agent-contracts` need `pnpm build` to take effect.
 
-### Customize the frontend (optional)
+## 7. Customize the Frontend
 
-The web app in `packages/web-app/` is a standard Next.js app — customize it however you like. Things you'll likely want to change:
+The frontend comes *after* the semantic layer and agent — and that's intentional. The workflow is:
 
-- **Dashboard page** (`src/app/page.tsx`) — the template shows "Knowledge Records" and "High Priority" cards. Replace with dashboard cards relevant to your domain.
-- **Chat example prompts** — update the suggested prompts in the chat panel to match your data.
-- **Landing page copy** — the template describes itself as a "tenant-scoped agent dashboard". Change this to describe your app.
+1. **Explore with chat** — ask the agent questions, discover interesting patterns in your data
+2. **Codify what you find** — when you find something worth surfacing permanently, build it into the dashboard
 
-The template ships with a two-tenant login (ACME Fleet / Globex Mobility) to demonstrate row-level security. For your app you might:
+This mirrors how we built this app: we used the chat to explore aircraft data, found that altitude-over-time and emergency breakdowns were interesting, and then added charts for those. When we wanted to look up individual aircraft, we first added a `list_aircraft_records` query model, registered it as an MCP tool so the chat agent could use it, verified it worked in chat, and *then* considered whether it needed a dashboard component.
+
+### The pattern: semantic layer first, then project everywhere
+
+When you want a new feature — a chart, a card, or a new agent capability — start at the semantic layer:
+
+1. **Add a dimension, metric, or filter** to your `defineQueryModel` (or create a new query model)
+2. **Register it as an MCP tool** via `registerModelTools` — now the chat agent can use it
+3. **Test it in chat** — ask the agent to use the new capability, verify it works
+4. **Project it into the dashboard** via `model.toSql()` — same metric, same definition, just a different surface
+
+This way the chat and the dashboard always agree on what the data means.
+
+### What to customize
+
+The web app in `packages/web-app/` is a standard Next.js app:
+
+- **Dashboard page** (`src/app/page.tsx`) — replace template cards with your domain metrics
+- **Chat prompts** — update the suggested prompts to match your data
+- **Landing page copy** — describe your app, not the template
+- **Charts** — recharts is included; add visualizations for patterns you discovered in chat
+- **Map** — we added a MapLibre GL map showing live aircraft positions (see `src/components/aircraft-map.tsx`)
+
+### Auth simplification
+
+The template ships with two demo tenants for RLS. For your app:
 - Keep multi-tenant auth if your data is tenant-scoped
 - Simplify to a single login if your data is public (like ADS-B)
-- Remove the local mock OIDC entirely and wire up your own auth
+- The auth plumbing is deep — easiest to keep one tenant and ignore the other rather than ripping it out
 
-The auth plumbing is fairly deep in the template — if you don't need multi-tenancy, the easiest path is to keep one tenant and ignore the other rather than ripping auth out.
+### Validate with chat and moose query
 
-## 7. Create New APIs and MCP Tools
+Throughout frontend development, use the chat and `moose query` to validate your data:
+
+```bash
+# Check what data is available
+moose query "SELECT count(), uniq(hex) FROM aircraft_tracking"
+
+# Verify a specific metric matches what the dashboard shows
+moose query "SELECT avg(alt_baro) FROM aircraft_tracking WHERE polled_at >= now() - INTERVAL 10 MINUTE"
+```
+
+The chat agent is also a great debugging tool — ask it to run the same query the dashboard uses and compare results.
+
+## 8. Create New APIs and MCP Tools
 
 Done — `aircraftMetrics` query model is registered as an MCP tool via `registerModelTools`, and the same model powers the dashboard via `toSql`. The `exposed-surface.ts` allowlist references the `AircraftTrackingTable`.
 
