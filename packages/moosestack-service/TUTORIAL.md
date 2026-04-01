@@ -461,7 +461,9 @@ Changes to `packages/agent-runtime/` require a rebuild since it's a shared packa
 pnpm build
 ```
 
-Then restart the web app (or `pnpm dev:start`) and test the chat. The agent should now respond with domain-appropriate answers using your data.
+Then restart the web app (or `pnpm dev:start`) and test the chat. The agent should now respond with domain-appropriate answers using your data and semantic query tools.
+
+![Agent using semantic query tools for aircraft data](images/agent-6.png)
 
 > **Gotcha**: The Moose service hot-reloads `app/` changes, but the web app and agent-runtime are separate packages. Changes to `agent-runtime` or `agent-contracts` need `pnpm build` to take effect.
 
