@@ -562,6 +562,10 @@ In short:
 - `OIDC_ISSUER`, `OIDC_CLIENT_ID`, `OIDC_CLIENT_SECRET` — your production OIDC provider
 - `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY` — optional, for production tracing
 
+## Final Product
+
+![Flight Anomaly Dashboard with chat, agent info, and live data](images/agent-7.png)
+
 ---
 
 ## Reference
