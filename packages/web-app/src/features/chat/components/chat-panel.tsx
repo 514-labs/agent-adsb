@@ -74,7 +74,7 @@ function AgentInfoTooltip() {
         <Info className="w-4 h-4" />
       </button>
       {open && (
-        <div className="absolute top-8 right-0 z-50 w-80 max-h-96 overflow-y-auto rounded-lg border bg-popover p-4 shadow-lg text-xs">
+        <div className="absolute top-8 left-0 z-50 w-[calc(100vw-2rem)] max-w-md max-h-96 overflow-y-auto rounded-lg border bg-popover p-4 shadow-lg text-xs">
           <div className="flex items-center justify-between mb-2">
             <span className="font-semibold text-sm">Agent System Prompt</span>
             <button
