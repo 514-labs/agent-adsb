@@ -224,7 +224,7 @@ export default async function Home({
         </section>
 
         <section className="mt-8">
-          <AircraftMap positions={(snapshot as any).aircraftPositions ?? []} />
+          <AircraftMap positions={(snapshot as any).aircraftPositions ?? []} tracks={(snapshot as any).aircraftTracks ?? []} />
         </section>
 
         <section className="mt-8 grid gap-6 lg:grid-cols-[1.2fr_0.8fr]">

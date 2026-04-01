@@ -29,6 +29,10 @@ export interface DashboardSnapshot {
     flight: string;
     emergency: string;
   }>;
+  aircraftTracks: Array<{
+    hex: string;
+    positions: Array<[number, number]>;
+  }>;
 }
 
 export async function getDashboardSnapshot(
@@ -63,6 +67,20 @@ export async function getDashboardSnapshot(
     LIMIT 500
   `;
 
+  const tracksQuery = `
+    SELECT hex, groupArray(tuple(lon, lat)) as positions
+    FROM (
+      SELECT hex, lon, lat, polled_at
+      FROM aircraft_tracking
+      WHERE polled_at >= now() - INTERVAL 10 MINUTE
+        AND lat IS NOT NULL AND lon IS NOT NULL
+      ORDER BY hex, polled_at
+    )
+    GROUP BY hex
+    HAVING length(positions) > 1
+    LIMIT 200
+  `;
+
   const [[metrics], recentAircraft, timeSeries, emergencyData, positions] =
     await Promise.all([
       executeReadonlySql<{
@@ -94,6 +112,10 @@ export async function getDashboardSnapshot(
         flight: string;
         emergency: string;
       }>(queryClient, positionsQuery),
+      executeReadonlyStatement<{
+        hex: string;
+        positions: Array<[number, number]>;
+      }>(queryClient, tracksQuery),
     ]);
 
   return {
@@ -120,5 +142,6 @@ export async function getDashboardSnapshot(
       }))
       .sort((a, b) => b.count - a.count),
     aircraftPositions: positions,
+    aircraftTracks: tracks,
   };
 }
