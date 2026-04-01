@@ -527,7 +527,7 @@ For further hardening:
 
 ## [todo] 11. Deploy
 
-See the [Deploy to Fiveonefour hosting and Vercel](https://docs.fiveonefour.com/guides/deploy-to-fiveonefour-and-vercel) guide for full instructions.
+See the [Deploy to Production](https://docs.fiveonefour.com/guides/chat-in-your-app/tutorial?lang=typescript#deploy-to-production) guide for full instructions.
 
 In short:
 - **MooseStack service**: Deploy to [Fiveonefour hosting](https://boreal.cloud) — import your GitHub repo, set the service path to `packages/moosestack-service`, configure env vars, and deploy
