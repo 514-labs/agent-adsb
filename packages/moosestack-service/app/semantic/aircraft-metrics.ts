@@ -19,6 +19,7 @@ export const aircraftMetrics = defineQueryModel({
   dimensions: {
     hex: { column: "hex", description: "ICAO 24-bit transponder code (unique aircraft identifier)" },
     flight: { column: "flight", description: "Callsign (e.g. FZJTC, DUKE01)" },
+    aircraftType: { column: "t", description: "ICAO aircraft type code (e.g. H60=Black Hawk, C130=Hercules, F16=F-16, KC35=KC-135, P8=P-8 Poseidon)" },
     emergency: { column: "emergency", description: "Emergency status: none, general, lifeguard, minfuel, nordo, unlawful, downed" },
     category: { column: "category", description: "Aircraft size class (A1=light, A5=heavy, A7=rotorcraft)" },
     squawk: { column: "squawk", description: "Transponder code (7500=hijack, 7600=radio failure, 7700=emergency)" },

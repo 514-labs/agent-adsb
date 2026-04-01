@@ -71,13 +71,9 @@ export async function getDashboardSnapshot(
     SELECT hex,
            groupArray(lon) as lons,
            groupArray(lat) as lats
-    FROM (
-      SELECT hex, lon, lat
-      FROM aircraft_tracking
-      WHERE polled_at >= now() - INTERVAL 10 MINUTE
-        AND lat IS NOT NULL AND lon IS NOT NULL
-      ORDER BY hex, polled_at
-    )
+    FROM aircraft_tracking
+    WHERE polled_at >= now() - INTERVAL 10 MINUTE
+      AND lat IS NOT NULL AND lon IS NOT NULL
     GROUP BY hex
     HAVING length(lons) > 1
     LIMIT 200
@@ -114,11 +110,16 @@ export async function getDashboardSnapshot(
         flight: string;
         emergency: string;
       }>(queryClient, positionsQuery),
-      executeReadonlyStatement<{
-        hex: string;
-        lons: number[];
-        lats: number[];
-      }>(queryClient, tracksQuery),
+      queryClient.client.query({
+        query: tracksQuery,
+        format: "JSONEachRow",
+      }).then(async (r) => {
+        const data = await r.json();
+        return Array.isArray(data) ? data as Array<{ hex: string; lons: number[]; lats: number[] }> : [];
+      }).catch((err) => {
+        console.error("[dashboard] tracks query failed:", err);
+        return [] as Array<{ hex: string; lons: number[]; lats: number[] }>;
+      }),
     ]);
 
   return {
