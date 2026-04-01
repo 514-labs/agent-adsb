@@ -92,3 +92,48 @@ export const aircraftMetrics = defineQueryModel({
     maxLimit: 1000,
   },
 });
+
+export const aircraftRecords = defineQueryModel({
+  name: "list_aircraft_records",
+  description:
+    "List individual aircraft with their details: hex code, callsign, aircraft type, " +
+    "altitude, speed, squawk, emergency status, position. Use this to look up specific " +
+    "aircraft or browse recent sightings. Filterable by hex, callsign, aircraft type, " +
+    "emergency status, and time range.",
+
+  table: AircraftTrackingTable,
+
+  columns: {
+    hex: { column: "hex" },
+    flight: { column: "flight" },
+    aircraftType: { column: "t", as: "aircraftType" },
+    registration: { column: "r", as: "registration" },
+    altBaro: { column: "alt_baro", as: "altBaro" },
+    gs: { column: "gs" },
+    baroRate: { column: "baro_rate", as: "baroRate" },
+    squawk: { column: "squawk" },
+    emergency: { column: "emergency" },
+    category: { column: "category" },
+    lat: { column: "lat" },
+    lon: { column: "lon" },
+    polledAt: { column: "polled_at", as: "polledAt" },
+  },
+
+  filters: {
+    hex: { column: "hex", operators: ["eq", "in"] as const },
+    flight: { column: "flight", operators: ["eq", "in"] as const },
+    aircraftType: { column: "t", operators: ["eq", "in"] as const },
+    emergency: { column: "emergency", operators: ["eq", "in"] as const },
+    squawk: { column: "squawk", operators: ["eq", "in"] as const },
+    polledAt: { column: "polled_at", operators: ["gte", "lte"] as const },
+  },
+
+  sortable: ["polledAt", "hex", "flight"] as const,
+
+  defaults: {
+    columns: ["hex", "flight", "aircraftType", "altBaro", "gs", "emergency", "polledAt"],
+    orderBy: [["polledAt", "DESC"]],
+    limit: 10,
+    maxLimit: 100,
+  },
+});

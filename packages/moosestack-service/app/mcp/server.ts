@@ -7,7 +7,7 @@ import {
   requireTenantMoose,
   type TenantMooseContext,
 } from "../http/context/tenant-context";
-import { aircraftMetrics } from "../semantic/aircraft-metrics";
+import { aircraftMetrics, aircraftRecords } from "../semantic/aircraft-metrics";
 import { registerGetDataCatalogTool } from "./tools/get-data-catalog";
 
 const app = express();
@@ -24,7 +24,7 @@ function createMcpServer(
 
   // See: https://docs.fiveonefour.com/moosestack/apis/semantic-layer
   // Note: cast needed due to QueryModelBase type mismatch with defineQueryModel return type
-  registerModelTools(server, [aircraftMetrics] as any, context.moose.client.query);
+  registerModelTools(server, [aircraftMetrics, aircraftRecords] as any, context.moose.client.query);
   registerGetDataCatalogTool(server);
 
   return server;

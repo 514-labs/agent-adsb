@@ -29,10 +29,6 @@ export interface DashboardSnapshot {
     flight: string;
     emergency: string;
   }>;
-  aircraftTracks: Array<{
-    hex: string;
-    positions: Array<[number, number]>;
-  }>;
 }
 
 export async function getDashboardSnapshot(
@@ -67,18 +63,6 @@ export async function getDashboardSnapshot(
     LIMIT 500
   `;
 
-  const tracksQuery = `
-    SELECT hex,
-           groupArray(lon) as lons,
-           groupArray(lat) as lats
-    FROM aircraft_tracking
-    WHERE polled_at >= now() - INTERVAL 10 MINUTE
-      AND lat IS NOT NULL AND lon IS NOT NULL
-    GROUP BY hex
-    HAVING length(lons) > 1
-    LIMIT 200
-  `;
-
   const [[metrics], recentAircraft, timeSeries, emergencyData, positions] =
     await Promise.all([
       executeReadonlySql<{
@@ -110,16 +94,6 @@ export async function getDashboardSnapshot(
         flight: string;
         emergency: string;
       }>(queryClient, positionsQuery),
-      queryClient.client.query({
-        query: tracksQuery,
-        format: "JSONEachRow",
-      }).then(async (r) => {
-        const data = await r.json();
-        return Array.isArray(data) ? data as Array<{ hex: string; lons: number[]; lats: number[] }> : [];
-      }).catch((err) => {
-        console.error("[dashboard] tracks query failed:", err);
-        return [] as Array<{ hex: string; lons: number[]; lats: number[] }>;
-      }),
     ]);
 
   return {
@@ -146,9 +120,5 @@ export async function getDashboardSnapshot(
       }))
       .sort((a, b) => b.count - a.count),
     aircraftPositions: positions,
-    aircraftTracks: tracks.map((t) => ({
-      hex: t.hex,
-      positions: t.lons.map((lon, i) => [lon, t.lats[i]] as [number, number]),
-    })),
   };
 }

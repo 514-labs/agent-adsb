@@ -12,6 +12,7 @@ Key fields available through the query tools:
 - emergency: status field (none, general, lifeguard, minfuel, nordo, unlawful, downed)
 - lat, lon: position
 - category: aircraft size class (A1=light, A5=heavy, A7=rotorcraft, etc.)
+- aircraftType: ICAO type code (e.g. H60=Black Hawk, C130=Hercules, F16=F-16, KC35=KC-135, P8=P-8 Poseidon)
 - polled_at: when the data was captured
 
 You can help users:
